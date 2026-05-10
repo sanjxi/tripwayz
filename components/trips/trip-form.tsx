@@ -19,8 +19,6 @@ import { cn } from "@/lib/cn";
 type TripFormProps = {
   tripId?: string;
   defaultValues?: Partial<TripFormInput>;
-  /** Shown after successful create (not used when editing). */
-  createSuccessMessage?: string;
 };
 
 const STEP_FIELDS: (keyof TripFormInput)[][] = [
@@ -37,11 +35,7 @@ const STEP_META = [
   { title: "Details", icon: ClipboardList, desc: "Travel style, transport, food, notes — then save." },
 ];
 
-export function TripForm({
-  tripId,
-  defaultValues,
-  createSuccessMessage,
-}: TripFormProps) {
+export function TripForm({ tripId, defaultValues }: TripFormProps) {
   const router = useRouter();
   const wizard = !tripId;
   const [step, setStep] = useState(0);
@@ -121,7 +115,9 @@ export function TripForm({
       toast.error("Please fix the highlighted fields.");
       return;
     }
-    toast.success(tripId ? "Trip updated" : "Trip created with cities & sightseeing placeholders");
+    toast.success(
+      tripId ? "Trip updated" : "Trip created with cities & sightseeing placeholders",
+    );
     const id = tripId ?? ("tripId" in res ? res.tripId : undefined);
     if (id) router.push(`/trips/${id}`);
     router.refresh();
