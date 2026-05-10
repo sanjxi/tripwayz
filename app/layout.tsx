@@ -23,7 +23,13 @@ export const metadata: Metadata = {
   description:
     "Smart personalized travel planning with itineraries, budgets, maps, and AI assistance.",
   metadataBase: new URL(
-    process.env.NEXTAUTH_URL ?? "http://localhost:3000",
+    (() => {
+      const raw = process.env.NEXTAUTH_URL ?? "http://localhost:3000";
+      // Guard: strip accidental "KEY=value" format (e.g. when Vercel env var
+      // value was set to "NEXTAUTH_URL=https://…" instead of just the URL).
+      const url = raw.includes("=") ? raw.split("=").slice(1).join("=") : raw;
+      try { new URL(url); return url; } catch { return "http://localhost:3000"; }
+    })()
   ),
 };
 
