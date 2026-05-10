@@ -1,0 +1,7 @@
+[
+  { "name": "Ooty", "country": "India", "budget": "low", "rating": 4.7, "popularity": 88 },
+  { "name": "Kyoto", "country": "Japan", "budget": "medium", "rating": 4.9, "popularity": 95 },
+  { "name": "Lisbon", "country": "Portugal", "budget": "medium", "rating": 4.8, "popularity": 91 },
+  { "name": "Cusco", "country": "Peru", "budget": "low", "rating": 4.6, "popularity": 84 },
+  { "name": "Reykjavik", "country": "Iceland", "budget": "high", "rating": 4.7, "popularity": 79 }
+]
