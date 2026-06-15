@@ -17,6 +17,33 @@ function flattenFieldErrors(err: import("zod").ZodError) {
   return f.fieldErrors as Record<string, string[] | undefined>;
 }
 
+function dbUnavailableMessage() {
+  return {
+    error: {
+      _form: [
+        "Could not reach the database. On Vercel, set DATABASE_URL (and DIRECT_URL if used), redeploy, then run npm run db:migrate against that database.",
+      ],
+    },
+  } as const;
+}
+
+function mapRegisterDbError(e: unknown) {
+  console.error("[registerUser]", e);
+  if (e instanceof Prisma.PrismaClientKnownRequestError) {
+    if (e.code === "P2002") {
+      return { error: { email: ["An account with this email already exists."] } };
+    }
+    if (e.code === "P2021" || e.code === "P2022") {
+      return {
+        error: {
+          _form: ["Database tables are missing. Run npm run db:migrate on your production database."],
+        },
+      };
+    }
+  }
+  return dbUnavailableMessage();
+}
+
 export async function registerUser(input: unknown) {
   const parsed = signupSchema.safeParse(input);
   if (!parsed.success) {
@@ -28,12 +55,12 @@ export async function registerUser(input: unknown) {
   const allowed = await rateLimitAuth(`signup:${normalized}`);
   if (!allowed) return { error: { _form: ["Too many attempts. Try again later."] } };
 
-  const existing = await prisma.user.findUnique({ where: { email: normalized } });
-  if (existing) {
-    return { error: { email: ["An account with this email already exists."] } };
-  }
-
   try {
+    const existing = await prisma.user.findUnique({ where: { email: normalized } });
+    if (existing) {
+      return { error: { email: ["An account with this email already exists."] } };
+    }
+
     const passwordHash = await bcrypt.hash(password, 12);
     await prisma.user.create({
       data: {
@@ -44,17 +71,7 @@ export async function registerUser(input: unknown) {
       },
     });
   } catch (e) {
-    console.error("[registerUser]", e);
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
-      return { error: { email: ["An account with this email already exists."] } };
-    }
-    return {
-      error: {
-        _form: [
-          "Could not create account. Check that the database is configured (DATABASE_URL) and migrations are applied.",
-        ],
-      },
-    };
+    return mapRegisterDbError(e);
   }
 
   return { success: true as const };

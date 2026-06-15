@@ -16,7 +16,9 @@ type Form = z.infer<typeof signupSchema>;
 
 function firstErrorMessage(err: Record<string, string[] | undefined> | undefined) {
   if (!err) return null;
+  if (err._form?.[0]) return err._form[0];
   for (const key of Object.keys(err)) {
+    if (key === "_form") continue;
     const msgs = err[key];
     if (msgs?.length) return msgs[0];
   }
@@ -53,6 +55,7 @@ export function SignupForm() {
       const msg =
         firstErrorMessage(flat) ?? "Could not create account";
       toast.error(msg);
+      if (flat._form?.[0]) setError("root", { message: flat._form[0] });
       if (flat.email) setError("email", { message: flat.email[0] });
       if (flat.name) setError("name", { message: flat.name[0] });
       if (flat.password) setError("password", { message: flat.password[0] });
@@ -100,6 +103,11 @@ export function SignupForm() {
           <p className="mt-1 text-xs text-red-400">{errors.password.message}</p>
         )}
       </div>
+      {errors.root && (
+        <p className="rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
+          {errors.root.message}
+        </p>
+      )}
       <Button type="submit" className="w-full" disabled={loading}>
         {loading ? "Creating…" : "Create account"}
       </Button>

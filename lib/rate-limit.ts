@@ -17,6 +17,11 @@ const authLimiter = makeAuthLimiter();
 
 export async function rateLimitAuth(key: string): Promise<boolean> {
   if (!authLimiter) return true;
-  const { success } = await authLimiter.limit(key);
-  return success;
+  try {
+    const { success } = await authLimiter.limit(key);
+    return success;
+  } catch (e) {
+    console.error("[rateLimitAuth]", e);
+    return true;
+  }
 }
